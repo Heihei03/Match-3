@@ -369,10 +369,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 099a3ae5863e3824ea4c6e90d91d16a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Board
-  width: 8
-  height: 8
+  width: 10
+  height: 10
   tilePrefab: {fileID: 0}
-  fruits: []
+  fruits:
+  - {fileID: 7863503701599557118, guid: 33941d6213a6c1e49abbcfe466fbd7b5, type: 3}
+  - {fileID: 473944992776957164, guid: 133167b147dd14d46a0666a0b6a4b1be, type: 3}
+  - {fileID: 1195184312302193303, guid: b44a4a4a4a4a4a4a4a4a4a4a4a4a4a4a, type: 3}
+  - {fileID: 2310030968805147208, guid: 9a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a, type: 3}
+  - {fileID: 250719027601013844, guid: b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3, type: 3}
   firstSelectedTile: {fileID: 0}
   secondSelectedTile: {fileID: 0}
 --- !u!4 &1077265200
