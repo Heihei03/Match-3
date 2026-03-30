@@ -350,6 +350,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1077265200}
   - component: {fileID: 1077265199}
+  - component: {fileID: 1077265201}
   m_Layer: 0
   m_Name: GameBoard
   m_TagString: Untagged
@@ -369,8 +370,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 099a3ae5863e3824ea4c6e90d91d16a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Board
-  width: 10
-  height: 10
+  width: 8
+  height: 8
+  tileSpacing: 1.1
+  cameraPadding: 1
   tilePrefab: {fileID: 0}
   fruits:
   - {fileID: 7863503701599557118, guid: 33941d6213a6c1e49abbcfe466fbd7b5, type: 3}
@@ -378,6 +381,7 @@ MonoBehaviour:
   - {fileID: 1195184312302193303, guid: b44a4a4a4a4a4a4a4a4a4a4a4a4a4a4a, type: 3}
   - {fileID: 2310030968805147208, guid: 9a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a, type: 3}
   - {fileID: 250719027601013844, guid: b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3, type: 3}
+  currentState: 1
   firstSelectedTile: {fileID: 0}
   secondSelectedTile: {fileID: 0}
 --- !u!4 &1077265200
@@ -395,6 +399,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1077265201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077265198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72eab901e77665f4588b3c534ff696ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MatchFinder
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

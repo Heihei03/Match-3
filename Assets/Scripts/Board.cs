@@ -6,9 +6,17 @@ public class Board : MonoBehaviour
 {
     public int width;
     public int height;
+    public float tileSpacing = 1f;
+    public float cameraPadding = 1f;
     public GameObject tilePrefab;
     public GameObject[] fruits;
-    private GameObject[,] allTiles;
+    public GameObject[,] allTiles;
+    public GameState currentState = GameState.MOVE;
+    public enum GameState
+    {
+        WAIT,
+        MOVE
+    }
     public Tile firstSelectedTile;
     public Tile secondSelectedTile;
 
@@ -16,6 +24,7 @@ public class Board : MonoBehaviour
     {
         allTiles = new GameObject[width, height];
         Setup();
+        RepositionCamera();
     }
 
     private void Setup()
@@ -34,35 +43,71 @@ public class Board : MonoBehaviour
                     maxIterations++;
                 }
 
-                GameObject tile = Instantiate(fruits[fruitToUse], new Vector3(i, j, 0), Quaternion.identity);
+                Vector2 tempPosition = CalculatePosition(i, j);
+                GameObject tile = Instantiate(fruits[fruitToUse], new Vector3(tempPosition.x, tempPosition.y, 0), Quaternion.identity);
                 tile.transform.parent = this.transform;
                 tile.name = "( " + i + ", " + j + " )";
                 allTiles[i, j] = tile;
 
                 Tile tileScript = tile.GetComponent<Tile>();
+                // Set initial data
                 if (tileScript != null)
                 {
                     tileScript.column = i;
                     tileScript.row = j;
+                    tileScript.pieceType = fruits[fruitToUse].name;
+                    tileScript.prefab = fruits[fruitToUse];
                 }
             }
         }
+    }
+
+    public Vector2 CalculatePosition(int col, int row)
+    {
+        float xOffset = (width - 1) * tileSpacing / 2.0f;
+        float yOffset = (height - 1) * tileSpacing / 2.0f;
+        float xPos = transform.position.x + col * tileSpacing - xOffset;
+        float yPos = transform.position.y + row * tileSpacing - yOffset;
+        return new Vector2(xPos, yPos);
+    }
+
+    private void RepositionCamera()
+    {
+        float boardWidth = (width - 1) * tileSpacing;
+        float boardHeight = (height - 1) * tileSpacing;
+
+        float aspectRatio = (float)Screen.width / Screen.height;
+        
+        float orthoSizeForHeight = (boardHeight / 2.0f) + cameraPadding;
+        float orthoSizeForWidth = ((boardWidth / 2.0f) / aspectRatio) + cameraPadding;
+
+        Camera.main.orthographicSize = Mathf.Max(orthoSizeForHeight, orthoSizeForWidth);
+        Camera.main.transform.position = new Vector3(transform.position.x, transform.position.y, -10);
     }
 
     private bool MatchesAt(int column, int row, GameObject piece)
     {
         if (column > 1)
         {
-            if (allTiles[column - 1, row].tag == piece.tag && allTiles[column - 2, row].tag == piece.tag)
+            if (allTiles[column - 1, row] != null && allTiles[column - 2, row] != null)
             {
-                return true;
+                // Compare the actual prefab reference for absolute reliability
+                if (allTiles[column - 1, row].GetComponent<Tile>().prefab == piece && 
+                    allTiles[column - 2, row].GetComponent<Tile>().prefab == piece)
+                {
+                    return true;
+                }
             }
         }
         if (row > 1)
         {
-            if (allTiles[column, row - 1].tag == piece.tag && allTiles[column, row - 2].tag == piece.tag)
+            if (allTiles[column, row - 1] != null && allTiles[column, row - 2] != null)
             {
-                return true;
+                if (allTiles[column, row - 1].GetComponent<Tile>().prefab == piece && 
+                    allTiles[column, row - 2].GetComponent<Tile>().prefab == piece)
+                {
+                    return true;
+                }
             }
         }
         return false;
@@ -70,6 +115,7 @@ public class Board : MonoBehaviour
 
     public void DestroyMatches()
     {
+        currentState = GameState.WAIT;
         for (int i = 0; i < width; i++)
         {
             for (int j = 0; j < height; j++)
@@ -101,6 +147,7 @@ public class Board : MonoBehaviour
                 else if (nullCount > 0)
                 {
                     allTiles[i, j].GetComponent<Tile>().row -= nullCount;
+                    allTiles[i, j - nullCount] = allTiles[i, j];
                     allTiles[i, j] = null;
                 }
             }
@@ -118,12 +165,15 @@ public class Board : MonoBehaviour
             {
                 if (allTiles[i, j] == null)
                 {
-                    Vector2 tempPosition = new Vector2(i, j + 5); // Spawn above
+                    Vector2 tempPosition = CalculatePosition(i, j + height); // Spawn above viewport
                     int fruitToUse = Random.Range(0, fruits.Length);
                     GameObject piece = Instantiate(fruits[fruitToUse], tempPosition, Quaternion.identity);
+                    piece.transform.parent = this.transform; // Ensure parent is set
                     allTiles[i, j] = piece;
                     piece.GetComponent<Tile>().column = i;
                     piece.GetComponent<Tile>().row = j;
+                    piece.GetComponent<Tile>().pieceType = fruits[fruitToUse].name;
+                    piece.GetComponent<Tile>().prefab = fruits[fruitToUse];
                 }
             }
         }
@@ -139,12 +189,13 @@ public class Board : MonoBehaviour
             yield return new WaitForSeconds(.5f);
             DestroyMatches();
         }
+        yield return new WaitForSeconds(.5f);
+        currentState = GameState.MOVE;
     }
 
-    private bool AllMatchesFound()
+    public bool AllMatchesFound()
     {
-        bool foundMatch = false;
-        MatchFinder findMatches = FindObjectOfType<MatchFinder>();
+        MatchFinder findMatches = FindFirstObjectByType<MatchFinder>();
         if (findMatches != null)
         {
             findMatches.FindAllMatches();
@@ -155,11 +206,11 @@ public class Board : MonoBehaviour
                 {
                     if (allTiles[i, j] != null && allTiles[i, j].GetComponent<Tile>().isMatched)
                     {
-                        foundMatch = true;
+                        return true;
                     }
                 }
             }
         }
-        return foundMatch;
+        return false;
     }
 }
